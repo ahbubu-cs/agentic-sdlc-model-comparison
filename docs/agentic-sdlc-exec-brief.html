@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic SDLC — Executive brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0e1518;
+      --ink-2: #162024;
+      --fog: #c5d0d4;
+      --mist: #8a9a9f;
+      --paper: #e8eef0;
+      --amber: #e8a54b;
+      --amber-dim: #b8792a;
+      --teal: #3d9a8b;
+      --line: rgba(232, 238, 240, 0.12);
+      --glow: rgba(232, 165, 75, 0.18);
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Sora", sans-serif;
+      --max: 68rem;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--paper);
+      background: var(--ink);
+      line-height: 1.55;
+      font-size: 1.02rem;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, var(--glow), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 20%, rgba(61, 154, 139, 0.12), transparent 50%),
+        linear-gradient(180deg, #10181c 0%, var(--ink) 40%, #0b1114 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 2rem, var(--max));
+      margin: 0 auto;
+    }
+
+    /* —— Hero —— */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem 0 3.5rem;
+      animation: rise 0.9s ease-out both;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      margin: 0 0 1.25rem;
+      background: linear-gradient(120deg, var(--paper) 40%, var(--amber) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+      line-height: 1.25;
+      max-width: 22ch;
+      margin: 0 0 0.85rem;
+      color: var(--paper);
+    }
+
+    .hero .lede {
+      max-width: 38rem;
+      color: var(--fog);
+      margin: 0 0 1.75rem;
+      font-size: 1.05rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: 0.35rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--amber);
+      color: var(--ink);
+    }
+    .btn-primary:hover { background: #f0b862; }
+    .btn-ghost {
+      color: var(--fog);
+      border: 1px solid var(--line);
+      background: transparent;
+    }
+    .btn-ghost:hover { border-color: var(--mist); color: var(--paper); }
+
+    .meta {
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: var(--mist);
+      letter-spacing: 0.02em;
+    }
+
+    /* —— Sections —— */
+    section {
+      padding: 3.25rem 0;
+      border-top: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    section.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin: 0 0 0.65rem;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      letter-spacing: -0.02em;
+      margin: 0 0 1rem;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin: 1.75rem 0 0.65rem;
+    }
+
+    p, li { color: var(--fog); }
+    p { margin: 0 0 1rem; max-width: 42rem; }
+    strong { color: var(--paper); font-weight: 600; }
+
+    ul {
+      margin: 0 0 1rem;
+      padding-left: 1.15rem;
+      max-width: 42rem;
+    }
+    li { margin: 0.35rem 0; }
+
+    .stack-block {
+      margin: 1.25rem 0 0;
+      padding: 1.15rem 1.25rem 1.15rem 1.15rem;
+      border-left: 3px solid var(--teal);
+      background: linear-gradient(90deg, rgba(61, 154, 139, 0.08), transparent 70%);
+    }
+    .stack-block.slow {
+      border-left-color: var(--amber);
+      background: linear-gradient(90deg, rgba(232, 165, 75, 0.08), transparent 70%);
+    }
+    .stack-block h3 { margin-top: 0; }
+
+    /* —— Levels —— */
+    .levels {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+      max-width: 40rem;
+    }
+    .level-row {
+      display: grid;
+      grid-template-columns: 2.4rem 1fr;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .level-row .ln {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--paper);
+    }
+    .meter {
+      height: 0.45rem;
+      background: rgba(232, 238, 240, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: var(--amber);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .level-row.in .meter > i { width: var(--w); }
+    .level-note {
+      grid-column: 2;
+      font-size: 0.88rem;
+      color: var(--mist);
+      margin: -0.25rem 0 0.35rem;
+    }
+
+    /* —— Snapshot table —— */
+    .table-scroll {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      border: 1px solid var(--line);
+      border-radius: 0.4rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 52rem;
+    }
+    th, td {
+      padding: 0.7rem 0.65rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: var(--ink-2);
+      color: var(--fog);
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
+    }
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--ink-2);
+      z-index: 1;
+      min-width: 7.5rem;
+    }
+    td:first-child { background: #121a1e; }
+    tbody tr:hover td { background: rgba(232, 165, 75, 0.04); }
+    tbody tr:hover td:first-child { background: #182226; }
+    .stage-head {
+      display: block;
+      height: 1.25rem;
+      margin-bottom: 0.45rem;
+      color: var(--paper);
+      font-weight: 600;
+      line-height: 1.25rem;
+      white-space: nowrap;
+    }
+    .stage-head.is-spacer {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cell-l {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .cell-l > .child-label,
+    .cell-l > .pill {
+      min-height: 1.4rem;
+      display: flex;
+      align-items: center;
+    }
+    .child-label {
+      font-size: 0.72rem;
+      color: var(--mist);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .pill {
+      gap: 0.4rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--paper);
+      font-size: 0.82rem;
+    }
+    .mini-meter {
+      width: 3.2rem;
+      height: 0.28rem;
+      background: rgba(232, 238, 240, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mini-meter > i {
+      display: block;
+      height: 100%;
+      background: var(--amber);
+      border-radius: 99px;
+    }
+    .foot {
+      font-size: 0.88rem;
+      color: var(--mist);
+      max-width: 48rem;
+    }
+
+    /* —— Decide —— */
+    ol.criteria {
+      max-width: 42rem;
+      margin: 0 0 1.5rem;
+      padding-left: 1.25rem;
+    }
+    ol.criteria li { margin: 0.55rem 0; }
+
+    .decide-table th:nth-child(2),
+    .decide-table td:nth-child(2) { min-width: 10rem; }
+
+    .callout {
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 0.4rem;
+      max-width: 42rem;
+      background: rgba(22, 32, 36, 0.6);
+    }
+    .callout p { margin: 0; }
+
+    .blockers { counter-reset: b; list-style: none; padding: 0; max-width: 42rem; }
+    .blockers li {
+      counter-increment: b;
+      position: relative;
+      padding: 0.85rem 0 0.85rem 2.6rem;
+      border-bottom: 1px solid var(--line);
+      margin: 0;
+    }
+    .blockers li::before {
+      content: counter(b);
+      position: absolute;
+      left: 0;
+      top: 0.85rem;
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 50%;
+      border: 1px solid var(--amber-dim);
+      color: var(--amber);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    footer {
+      padding: 2.5rem 0 3.5rem;
+      border-top: 1px solid var(--line);
+      color: var(--mist);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--amber); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 640px) {
+      .hero { min-height: auto; padding-top: 4rem; }
+      .brand { font-size: 2.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="brand">Agentic SDLC</p>
+      <h1>Choose coding agents for the lifecycle—not the feature checklist.</h1>
+      <p class="lede">
+        Where automation differs today, what peers can easily copy versus what stays
+        hard to close, and how to decide.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#snapshot">See the snapshot</a>
+        <a class="btn btn-ghost" href="agentic-sdlc-model-comparison.md">Technical evidence →</a>
+      </div>
+      <p class="meta">Evidence through 2026-12-01 · Same L0–L5 scale as the technical comparison · Refresh quarterly</p>
+    </header>
+
+    <section id="why">
+      <p class="eyebrow">Why this matters</p>
+      <h2>Lifecycle coverage beats better autocomplete.</h2>
+      <p>
+        Vendors are competing on how much of the software lifecycle an agent can run—
+        plan, change code, check work—from idea intake through build, test, release, and keep-alive.
+      </p>
+      <p>
+        Buying the wrong story leaves pull-request delays, design handoff, and production
+        change-risk untouched. Decide on <strong>where you are stuck</strong>,
+        <strong>what you are already locked into</strong>, and <strong>true cost</strong>—
+        not a beauty contest of features.
+      </p>
+    </section>
+
+    <section id="levels">
+      <p class="eyebrow">Shared language</p>
+      <h2>Autonomy levels (L0–L5)</h2>
+      <p>No stage is scored <strong>L5</strong> (fully hands-off) in this research. People still own merge authority, infrastructure changes, and production accountability.</p>
+      <div class="levels">
+        <div class="level-row" data-w="0%"><span class="ln">L0</span><div class="meter"><i></i></div><span class="level-note">No built-in tool; people do all the work</span></div>
+        <div class="level-row" data-w="16.6%"><span class="ln">L1</span><div class="meter"><i></i></div><span class="level-note">Drafts text only; no reliable do-and-check loop</span></div>
+        <div class="level-row" data-w="33%"><span class="ln">L2</span><div class="meter"><i></i></div><span class="level-note">Some automation; heavy setup; fragile</span></div>
+        <div class="level-row" data-w="50%"><span class="ln">L3</span><div class="meter"><i></i></div><span class="level-note">Useful agent help on common paths; people still drive</span></div>
+        <div class="level-row" data-w="66%"><span class="ln">L4</span><div class="meter"><i></i></div><span class="level-note">Strong plan → act → verify; people mainly approve</span></div>
+        <div class="level-row" data-w="83%"><span class="ln">L5</span><div class="meter"><i></i></div><span class="level-note">Documented hands-off completion — not awarded</span></div>
+      </div>
+    </section>
+
+    <section id="snapshot">
+      <p class="eyebrow">Scorecard</p>
+      <h2>Lifecycle snapshot</h2>
+      <p>Each product cell lines up with the child stage on the left—same row, same score. Not an average.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Claude Code</th>
+              <th>Antigravity</th>
+              <th>GitHub Copilot</th>
+              <th>Codex</th>
+              <th>Grok Build</th>
+              <th>Best-in-class*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="stage-head">Plan</span>
+                <div class="cell-l">
+                  <span class="child-label">Intent</span>
+                  <span class="child-label">Architecture</span>
+                </div>
+              </td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="stage-head">Design</span>
+                <div class="cell-l">
+                  <span class="child-label">Spec</span>
+                  <span class="child-label">Interface</span>
+                  <span class="child-label">API</span>
+                </div>
+              </td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L1 <span class="mini-meter"><i style="width:16%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L1 <span class="mini-meter"><i style="width:16%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L1 <span class="mini-meter"><i style="width:16%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="stage-head">Build</span>
+                <div class="cell-l">
+                  <span class="child-label">Impl. plan</span>
+                  <span class="child-label">Implement</span>
+                  <span class="child-label">Refactor</span>
+                  <span class="child-label">Review</span>
+                </div>
+              </td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span></div></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="stage-head">Test</span>
+                <div class="cell-l">
+                  <span class="child-label">Unit</span>
+                  <span class="child-label">Integration</span>
+                  <span class="child-label">End-to-end</span>
+                </div>
+              </td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span></div></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="stage-head">Deploy</span>
+                <div class="cell-l">
+                  <span class="child-label">Pipelines</span>
+                  <span class="child-label">Release</span>
+                  <span class="child-label">Infrastructure</span>
+                </div>
+              </td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="stage-head">Maintain</span>
+                <div class="cell-l">
+                  <span class="child-label">Monitor</span>
+                  <span class="child-label">Incidents</span>
+                  <span class="child-label">Debt</span>
+                </div>
+              </td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L1 <span class="mini-meter"><i style="width:16%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L1 <span class="mini-meter"><i style="width:16%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L1 <span class="mini-meter"><i style="width:16%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span><span class="pill">L2 <span class="mini-meter"><i style="width:33%"></i></span></span></div></td>
+              <td><span class="stage-head is-spacer" aria-hidden="true">.</span><div class="cell-l"><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L4 <span class="mini-meter"><i style="width:66%"></i></span></span><span class="pill">L3 <span class="mini-meter"><i style="width:50%"></i></span></span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="foot">*Best-in-class is a <strong>target stack</strong> (Linear, Figma, specialist agents, Datadog / Harness-class tools)—not one product. Implement and unit test sit at L4. Review is mostly L4; Grok Build review is L3. Buys still hinge on intake, interface design, pipelines vs infrastructure, and production keep-alive.</p>
+    </section>
+
+    <section id="catchup">
+      <p class="eyebrow">Industry bottlenecks</p>
+      <h2>Easy to copy vs hard to close</h2>
+      <p><strong>Don’t buy the feature checklist.</strong> A one-point gap on “can it edit code and open a pull request?” is a weak forever strategy—peers copy that loop quickly.</p>
+      <p>These lists map to rows in the <a href="#snapshot">lifecycle snapshot</a> above (same child labels).</p>
+
+      <div class="stack-block">
+        <h3>Easy for peers to copy — table stakes</h3>
+        <p><em>Same product class: another coding agent can ship a similar loop within quarters.</em> Look at snapshot cells that already cluster at <strong>L4</strong> across the five—do not pick a winner mainly on these:</p>
+        <ul>
+          <li><strong>Build → Implement</strong> — all five at L4</li>
+          <li><strong>Build → Review</strong> — mostly L4 (Grok Build is L3: a local review pass, not a pull-request bot)</li>
+          <li><strong>Test → Unit</strong> — all five at L4</li>
+        </ul>
+      </div>
+
+      <div class="stack-block slow">
+        <h3>Hard for a coding agent to close — industry bottlenecks</h3>
+        <p><em>Different product categories: a coding agent will not become Figma or Datadog by adding better chat.</em> Gaps you can see in the snapshot versus Best:</p>
+        <ul>
+          <li><strong>Design → Interface</strong> — agents L1–L3; Best L4 (Figma-class)</li>
+          <li><strong>Maintain → Monitor</strong> and <strong>Maintain → Incidents</strong> — agents L1–L2; Best L4 (Datadog / PagerDuty-class). None of the five ships change-health.</li>
+          <li><strong>Deploy → Infrastructure</strong> — agents L2 (draft configs only); Best L3 (apply with policy)</li>
+          <li><strong>Deploy → Release</strong> — agents L2–L3 (merge-ready at best); Best L4 = gradual release (canary / telemetry-gated rollout), not just “merge the pull request”</li>
+          <li><strong>Deploy → Pipelines</strong> — Copilot / Claude Ship at L4 keep-PR-green; others L3—hard to close inside a tool not tied to where your code already lives</li>
+        </ul>
+      </div>
+
+      <p style="margin-top:1.25rem"><strong>Still worth optimizing for the next 6–12 months:</strong> the L on your stuck stage in the snapshot. Useful features move deals this year even if peers copy them later.</p>
+      <p><strong>Don’t pretend one coding tool owns the Best column:</strong> the hard rows above are the real bottlenecks—not “slow peer lag.”</p>
+    </section>
+
+    <section id="decide">
+      <p class="eyebrow">Decision frame</p>
+      <h2>How to decide</h2>
+      <p>Not an average of every L. Not seat price alone.</p>
+      <ol class="criteria">
+        <li><strong>Where you are stuck (next 6–12 months)</strong> — where people burn time; read L only on that row.</li>
+        <li><strong>What you are already locked into</strong> — code host (often GitHub), AI contracts, team norms. Changing the agent is easy; changing host and pipeline policy is not. Mandates beat a prettier scorecard.</li>
+        <li><strong>True cost</strong> — seats + cloud-agent usage + admin + overlapping bots. Cheapest seat on an L2 critical path often costs more in people-time.</li>
+        <li><strong>Who runs it</strong> — rules, merge policy, review of agent changes. No owner → underperforms.</li>
+        <li><strong>Ability to change later</strong> — don’t trap work in one vendor; refresh this comparison quarterly.</li>
+      </ol>
+
+      <h3>Match your bottleneck → shortlist</h3>
+      <p>This table is <strong>only</strong> “where people burn time → who to shortlist.” Then apply the filters above (lock-in, true cost, ownership). Lock-in is <strong>not</strong> a row here—it can override or choose among these options (e.g. OpenAI mandate → lean <strong>Codex</strong>; GitHub-centric → lean <strong>Copilot</strong> / <strong>Claude Ship</strong> for red pull requests).</p>
+      <div class="table-scroll">
+        <table class="decide-table">
+          <thead>
+            <tr><th>Stuck on…</th><th>Prefer</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Plan before coding</td><td><strong>Grok Build</strong></td><td>L4 implementation plan</td></tr>
+            <tr><td>Ticket / request intake</td><td><strong>Linear</strong> or <strong>Copilot</strong></td><td>Best L4; Copilot L3 on GitHub issues</td></tr>
+            <tr><td>Pull requests stay red / pipelines fail</td><td><strong>Copilot</strong> or <strong>Claude Ship</strong></td><td>Both L4 on pipelines</td></tr>
+            <tr><td>Broad tool + browser + Ship</td><td><strong>Claude Code</strong></td><td>L4 build / review / pipelines</td></tr>
+            <tr><td>Browser checks + parallel agents</td><td><strong>Antigravity</strong></td><td>L3 browser; L4 refactor</td></tr>
+            <tr><td>Interface design</td><td><strong>Figma</strong></td><td>Best L4 on design. None of the five has a Figma bridge</td></tr>
+            <tr><td>Production monitor / incidents</td><td><strong>Datadog / PagerDuty-class</strong></td><td>None of the five has L3 monitor; Best L4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p><strong>Primary coding agent</strong> = bottleneck match first, then lock-in + true cost. Grok Build is a reasonable default only when unconstrained <em>and</em> plan→build is the pain. It is not the widest span (review L3, end-to-end L2, monitor L1). Do not fund “one tool replaces the whole lifecycle.”</p>
+      </div>
+      <h3>Investment sequence</h3>
+      <p>Add only what your snapshot gaps need—not the whole Best column at once:</p>
+      <ol class="criteria">
+        <li>Pick the <strong>primary coding agent</strong>.</li>
+        <li>Add <strong>Figma</strong> only if <strong>Design → Interface</strong> is the gap.</li>
+        <li>Add <strong>monitoring / release platforms</strong> only when <strong>Deploy</strong> or <strong>Maintain</strong> L1/L2 cells hurt.</li>
+      </ol>
+    </section>
+
+    <section id="best">
+      <p class="eyebrow">Common question</p>
+      <h2>What’s stopping us from best-in-class?</h2>
+      <p><em>If the Best column looks higher, why don’t we just buy that?</em></p>
+      <ol class="blockers">
+        <li><strong>Not one product</strong> — Best mixes intake + design + coding agent + release + monitoring; no single license fills every Best cell. <em>Significance:</em> procurement cannot close the gap with one contract—you are funding a multi-vendor program.</li>
+        <li><strong>Integration and ownership tax</strong> — security review, secrets, pipeline wiring, and a named owner per tool. Five “best” tools with no operating model usually lose to one well-run L3/L4 platform. <em>Significance:</em> operating model beats logo count.</li>
+        <li><strong>Seat sprawl</strong> — seats, cloud-agent usage, and platform licenses stack fast. <em>Significance:</em> optimize lifecycle coverage per dollar, not maximum L on every row.</li>
+        <li><strong>Process still gates autonomy</strong> — even Best is rarely L5; merge, apply, and accountability stay with people. <em>Significance:</em> tools raise the ceiling; they do not remove governance—do not sell “full hands-off.”</li>
+        <li><strong>Plan and preview gates</strong> — some high-L paths need Team/Enterprise or beta (e.g. Ship Approvals, Bits Release) plus setup time. <em>Significance:</em> the scorecard assumes the product exists in docs; your rollout still needs the right tier and enablement.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>Markdown source: <a href="agentic-sdlc-exec-brief.md">agentic-sdlc-exec-brief.md</a> · Full evidence: <a href="agentic-sdlc-model-comparison.md">agentic-sdlc-model-comparison.md</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        if (e.target.id === "levels") {
+          e.target.querySelectorAll(".level-row").forEach((row) => {
+            row.style.setProperty("--w", row.dataset.w);
+            row.classList.add("in");
+          });
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll("section").forEach((s) => io.observe(s));
+  </script>
+</body>
+</html>
